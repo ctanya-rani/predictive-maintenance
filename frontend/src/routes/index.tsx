@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useCallback } from "react";
-import { AlertTriangle, ChevronRight, Gauge, TrainFront, Waves, AlertCircle, RefreshCw } from "lucide-react";
+import { AlertTriangle, ChevronRight, Gauge, TrainFront, Waves, AlertCircle, RefreshCw, Check } from "lucide-react";
 
 import { Shell } from "@/components/trainwatch/Shell";
 import { SensorChart } from "@/components/trainwatch/SensorChart";
@@ -87,15 +87,22 @@ function FleetConsole() {
   if (error || !sim) {
     return (
       <Shell>
-        <div className="rounded-lg border border-critical/20 bg-critical/5 p-6">
+        <div className="rounded-lg border border-critical/20 bg-critical/5 p-6 shadow-sm">
           <div className="flex items-start gap-3">
             <AlertCircle className="h-5 w-5 shrink-0 text-critical" />
             <div>
-              <h3 className="font-semibold text-critical">Unable to load fleet data</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{error}</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Make sure the API server is running: <code>python api.py</code>
+              <h3 className="font-semibold text-critical">Fleet console is offline</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                The API server isn't responding. Start it with:
               </p>
+              <code className="mt-2 block rounded bg-panel px-3 py-2 font-mono text-xs text-foreground">
+                python api.py
+              </code>
+              {error && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Error: {error}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -158,15 +165,20 @@ function FleetConsole() {
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
           </button>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={autoRefreshEnabled}
-              onChange={(e) => setAutoRefreshEnabled(e.target.checked)}
-              className="rounded"
-            />
+          <button
+            onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition"
+            title="Toggle auto-refresh"
+          >
+            <div className={`flex h-4 w-4 items-center justify-center rounded border ${
+              autoRefreshEnabled
+                ? "border-primary bg-primary/10"
+                : "border-border bg-transparent"
+            } transition`}>
+              {autoRefreshEnabled && <Check className="h-3 w-3 text-primary" />}
+            </div>
             <span>Auto-refresh (30s)</span>
-          </label>
+          </button>
         </div>
       </div>
 
@@ -202,7 +214,7 @@ function FleetConsole() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
         {/* Train list */}
-        <aside className="rounded-lg border border-border bg-panel">
+        <aside className="rounded-lg border border-border bg-panel shadow-sm">
           <div className="border-b border-border px-4 py-3">
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               Trains · worst first
@@ -298,7 +310,7 @@ function FleetConsole() {
             ))}
           </div>
 
-          <div className="mt-6 rounded-lg border border-border bg-panel">
+          <div className="mt-6 rounded-lg border border-border bg-panel shadow-sm">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div>
                 <div className="text-sm font-semibold">Alert feed</div>
@@ -373,18 +385,22 @@ function StatTile({
 }) {
   const toneCls =
     tone === "crit" ? "text-critical" : tone === "watch" ? "text-watch" : "text-primary";
+  const valueCls =
+    tone === "crit" ? "text-critical" : tone === "watch" ? "text-watch" : "text-ok";
   return (
-    <div className="rounded-lg border border-border bg-panel p-4">
+    <div className="rounded-lg border border-border bg-panel p-4 shadow-sm">
       <div className={`flex items-center gap-1.5 ${toneCls}`}>
         {icon}
         <span className="font-mono text-[10px] uppercase tracking-[0.2em]">
           {label}
         </span>
       </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <span className="font-mono text-3xl font-semibold tabular">{value}</span>
+      <div className="mt-3 space-y-1">
+        <div className={`font-mono text-4xl font-bold tabular ${valueCls}`}>
+          {value}
+        </div>
         {hint && (
-          <span className="font-mono text-[11px] text-muted-foreground">{hint}</span>
+          <div className="font-mono text-xs text-muted-foreground">{hint}</div>
         )}
       </div>
     </div>

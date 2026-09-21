@@ -48,7 +48,7 @@ export function SensorChart({ sensor, points, historyEndMs, windowDays }: Props)
   const critCount = anomalies.filter((a) => a.anomaly === "crit").length;
 
   return (
-    <div className="rounded-lg border border-border bg-panel p-4">
+    <div className="rounded-lg border border-border bg-panel p-4 shadow-sm">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <div className="text-sm font-semibold">{spec.label}</div>
