@@ -45,7 +45,12 @@ export function useFleetData() {
     if (!isRefresh) setLoading(true);
     try {
       const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
-      const response = await fetch(`${apiUrl}/api/fleet`);
+      const apiKey = import.meta.env.VITE_API_KEY || "demo-key-12345";
+      const response = await fetch(`${apiUrl}/api/fleet`, {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+        },
+      });
       if (!response.ok) {
         throw new Error(`API error: ${response.status}`);
       }

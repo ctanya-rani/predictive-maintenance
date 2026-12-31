@@ -7,6 +7,8 @@ Used by the React frontend instead of client-side simulation.
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import logging
+import os
+from functools import wraps
 
 from trainwatch.alerts import build_alerts, health_scores
 from trainwatch.config import TRAIN_IDS, SENSORS
@@ -20,8 +22,30 @@ CORS(app)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# API Key for authentication (set via environment variable or use default for demo)
+API_KEY = os.getenv("TRAINWATCH_API_KEY", "demo-key-12345")
+
 # Cache the simulation in memory so it's not regenerated on every request
 _simulation = None
+
+
+def require_api_key(f):
+    """Decorator to require API key authentication on protected endpoints."""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        auth_header = request.headers.get("Authorization", "")
+
+        # Accept either "Bearer <key>" or just "<key>"
+        if auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+        else:
+            token = auth_header
+
+        if not token or token != API_KEY:
+            return jsonify({"error": "Unauthorized: invalid or missing API key"}), 401
+
+        return f(*args, **kwargs)
+    return decorated_function
 
 
 def _get_simulation():
@@ -112,6 +136,7 @@ def _get_simulation():
 
 
 @app.route("/api/fleet", methods=["GET"])
+@require_api_key
 def get_fleet():
     """Get complete fleet simulation data."""
     try:
@@ -123,6 +148,7 @@ def get_fleet():
 
 
 @app.route("/api/train/<train_id>", methods=["GET"])
+@require_api_key
 def get_train(train_id: str):
     """Get data for a specific train."""
     if train_id not in TRAIN_IDS:
@@ -145,6 +171,7 @@ def get_train(train_id: str):
 
 
 @app.route("/api/alerts", methods=["GET"])
+@require_api_key
 def get_alerts():
     """Get alerts with optional filtering."""
     try:
@@ -172,6 +199,7 @@ def get_alerts():
 
 
 @app.route("/api/sensor/<train_id>/<sensor>", methods=["GET"])
+@require_api_key
 def get_sensor(train_id: str, sensor: str):
     """Get time-series data for a specific sensor."""
     if train_id not in TRAIN_IDS:
